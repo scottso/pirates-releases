@@ -29,6 +29,7 @@ concurrency:
 
 env:
   SOURCE: scottso/pirates            # the repository whose `extras` branch is built
+  RELEASES: ${{ github.repository }}  # where the releases are published
   UPSTREAM: Pannoniae/pirates
   PIRATES64: Pannoniae/pirates64
   PLAIN_ASSET: Pirates64-macOS-arm64-signed.zip
@@ -231,7 +232,7 @@ jobs:
           [ "$ver" = "$VER" ] || { echo "::error::the bundle's version is $ver, not $VER"; exit 1; }
           # The README.txt beside the app (not part of the signed bundle) is the extras one; resign.sh carries it over.
           # A dry run signs ad hoc later, so its readme must not say the app is notarized.
-          TAG=$EXTRAS_TAG SOURCE=$SOURCE RELEASES=$GITHUB_REPOSITORY UPSTREAM=$UPSTREAM VER=$VER SIGNING=$README_SIGNING macos/extras/readme.sh mac "$st/README.txt"
+          TAG=$EXTRAS_TAG SOURCE=$SOURCE RELEASES=$RELEASES UPSTREAM=$UPSTREAM VER=$VER SIGNING=$README_SIGNING macos/extras/readme.sh mac "$st/README.txt"
           plutil -insert PiratesBuild -string "$EXTRAS_TAG ($LABEL)" "$app/Contents/Info.plist"
           codesign --force --timestamp=none -s - "$app"
           codesign --verify --deep --strict "$app"
@@ -349,7 +350,7 @@ jobs:
           mkdir -p "$stage" "$chk" "$RUNNER_TEMP/pkg"
           cp "$src" "$stage/Pirates64-x86_64.AppImage"
           chmod +x "$stage/Pirates64-x86_64.AppImage"
-          TAG=$EXTRAS_TAG VER=$VER SOURCE=$SOURCE RELEASES=$GITHUB_REPOSITORY UPSTREAM=$UPSTREAM macos/extras/readme.sh linux "$stage/README.txt"
+          TAG=$EXTRAS_TAG VER=$VER SOURCE=$SOURCE RELEASES=$RELEASES UPSTREAM=$UPSTREAM macos/extras/readme.sh linux "$stage/README.txt"
           # -X: no extra file attributes (owner ids); the Unix permissions stay. The AppImage is compressed already, but zip is cheap.
           (cd "$stage" && zip -q -X -9 "$RUNNER_TEMP/pkg/$LINUX_ASSET" Pirates64-x86_64.AppImage README.txt)
           unzip -q "$RUNNER_TEMP/pkg/$LINUX_ASSET" -d "$chk"
@@ -438,7 +439,7 @@ jobs:
           mkdir -p "$stage" "$chk" "$RUNNER_TEMP/pkg"
           "$SZ" x -o"$stage" extras-src/release/Pirates64.7z -y >/dev/null
           [ -f "$stage/pirates64_readme.txt" ] || { echo "::error::the build's .7z has no pirates64_readme.txt"; exit 1; }
-          TAG=$EXTRAS_TAG VER=$VER SOURCE=$SOURCE RELEASES=$GITHUB_REPOSITORY UPSTREAM=$UPSTREAM macos/extras/readme.sh windows "$RUNNER_TEMP/readme.txt" "$stage/pirates64_readme.txt"
+          TAG=$EXTRAS_TAG VER=$VER SOURCE=$SOURCE RELEASES=$RELEASES UPSTREAM=$UPSTREAM macos/extras/readme.sh windows "$RUNNER_TEMP/readme.txt" "$stage/pirates64_readme.txt"
           cp "$RUNNER_TEMP/readme.txt" "$stage/pirates64_readme.txt"
           (cd "$stage" && "$SZ" a -tzip "$RUNNER_TEMP/pkg/$WINDOWS_ASSET" '*' -mx=9 -mmt=on >/dev/null)
           "$SZ" x -o"$chk" "$RUNNER_TEMP/pkg/$WINDOWS_ASSET" -y >/dev/null
@@ -684,7 +685,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           # The plain release of the version: the official one (it carries the Developer ID signed Mac build, see sign-macos.yml).
           plain_url="https://github.com/$PIRATES64/releases/tag/$VER"
-          export PLAIN_URL=$plain_url MAC_NAME=$OUT_ASSET MAC_SHA=$mac_sha REPORT="$RUNNER_TEMP/report" PIRATES64 UPSTREAM SOURCE RELEASES=$GITHUB_REPOSITORY VER EXTRAS_TAG EXTRAS_SHA
+          export PLAIN_URL=$plain_url MAC_NAME=$OUT_ASSET MAC_SHA=$mac_sha REPORT="$RUNNER_TEMP/report" PIRATES64 UPSTREAM SOURCE RELEASES VER EXTRAS_TAG EXTRAS_SHA
           export SIGN_LINE="Developer ID signed, notarized and stapled by this workflow (spctl reports Notarized Developer ID, the ticket validates, the team id equals the pinned one)."
           # player-notes.txt as it is on the branch now, not at the run's start: lines pushed after the build job listed the gaps, before
           # the approval, are used. If it cannot be read, the checkout's copy.
