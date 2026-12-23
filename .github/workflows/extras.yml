@@ -12,6 +12,8 @@ name: extras
 run-name: extras${{ inputs.dry_run && ' (dry run)' || '' }}
 
 on:
+  schedule:
+    - cron: '43 * * * *'      # after the source repository's own hourly merge of upstream (at 23 past); most runs find nothing to do
   workflow_dispatch:
     inputs:
       dry_run:

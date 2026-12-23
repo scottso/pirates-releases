@@ -7,7 +7,7 @@ This repository holds only the build and signing workflows and the releases. The
 | `sign-macos.yml` | the signed Mac disk image of an official release | that release on Pannoniae/pirates64, and a release `<version>` here |
 | `extras.yml` | the extras build for macOS, Linux and Windows | a release `<version>-extras.0` (then `.1`, `.2`) here |
 
-**Both start by hand only for now.** The schedules are added once the same workflows are turned off in scottso/pirates, so that nothing is signed twice.
+Both look for something to do on a schedule (`sign-macos.yml` every 15 minutes, `extras.yml` every hour; GitHub often runs them later) and can be started by hand. GitHub turns schedules off after 60 days without activity in the repository; `gh workflow enable <file>` turns them on again.
 
 ## Approval and secrets
 
