@@ -637,12 +637,7 @@ jobs:
         if: needs.detect.outputs.test != 'true' && needs.detect.outputs.do_p64 == 'true'
         env:
           GH_TOKEN: ${{ secrets.PIRATES64_TOKEN }}
-        run: |
-          set -euo pipefail
-          [ -n "$GH_TOKEN" ] || { echo "::error::the PIRATES64_TOKEN secret of the signing environment is not set (a classic personal access token with the public_repo scope: gh secret set PIRATES64_TOKEN --env signing -R $GITHUB_REPOSITORY)"; exit 1; }
-          can=$(gh api "repos/$PIRATES64" --jq .permissions.push 2>/dev/null) || { echo "::error::PIRATES64_TOKEN cannot read $PIRATES64 (expired or revoked?)"; exit 1; }
-          [ "$can" = true ] || { echo "::error::PIRATES64_TOKEN has no write access to $PIRATES64 (the account must be a collaborator, and the classic token needs public_repo)"; exit 1; }
-          echo "PIRATES64_TOKEN is set and can write to $PIRATES64"
+        run: scripts/check-token.sh
 
       # Before anything is signed: may our disk image go on the release? (p64dmg.sh: nothing of that name there, or our own earlier one in
       # a manual run; anything else is never replaced and stops the run here.) Checked again, right before the upload, by the attach step.

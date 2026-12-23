@@ -1,0 +1,23 @@
+# By hand: is the pirates64 token still good? It only reads, and needs the maintainer's approval like every job that sees the secrets.
+name: check-token
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    environment: signing
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ secrets.PIRATES64_TOKEN }}
+          PIRATES64: Pannoniae/pirates64
+        run: scripts/check-token.sh

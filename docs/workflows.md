@@ -13,6 +13,8 @@ Both look for something to do on a schedule (`sign-macos.yml` every 15 minutes, 
 
 Every job that signs runs in the environment `signing`: it waits for the maintainer's approval (14 days at most) and only the `main` branch may use it. Its secrets: `MACOS_CERT_P12_BASE64`, `MACOS_CERT_PASSWORD`, `NOTARY_KEY_P8_BASE64`, `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `APPLE_TEAM_ID`, and `PIRATES64_TOKEN` (writes to pirates64; used by `sign-macos.yml` only). The jobs that compile code have none of them and a read-only token.
 
+`gh workflow run check-token.yml -R scottso/pirates-releases --ref main` checks that `PIRATES64_TOKEN` can still write to pirates64 and shows when it expires (it needs an approval and changes nothing). `sign-macos.yml` makes the same check before it signs.
+
 ## Official releases (`sign-macos.yml`)
 
 1. **detect** takes the releases of pirates64 from 1.3.1 on (`SIGN_SINCE`; 1.3 and older are left alone) and finds the upstream `release.yml` run whose Windows and Linux files are byte-identical to the release's.
