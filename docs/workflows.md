@@ -42,3 +42,7 @@ gh workflow run extras.yml -R scottso/pirates-releases --ref main               
 
 - `extras.txt` lists the branches that `extras` contains, for the notes. Each must be an ancestor of `extras`.
 - `macos/extras/player-notes.txt` holds the text of "New since" bullets that upstream's own text does not explain to players. The build job lists the missing ones; lines pushed before the approval are used.
+
+## No Mac runner (`retry-mac.yml`)
+
+GitHub sometimes has no Mac free and cancels the job after about 15 minutes. `retry-mac.yml` starts such jobs again, up to 8 attempts in all, and keeps the finished ones. It leaves every other failure alone. If a sign job got no runner, its next attempt needs a new approval.

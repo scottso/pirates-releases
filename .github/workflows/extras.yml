@@ -700,7 +700,7 @@ jobs:
           sed -i '' 1,2d notes.md      # the first line of the notes is the title, which the release has already
           # Every extras release is a normal release and the repository's Latest (the newest one published wins).
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$EXTRAS_TAG" --silent 2>/dev/null; then echo "::error::the tag $EXTRAS_TAG exists already"; exit 1; fi
-          gh release create "$EXTRAS_TAG" "${files[@]}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+          gh release create "$EXTRAS_TAG" "${files[@]}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --latest \
             --title "$title" --notes-file notes.md || { echo "::error::the release could not be made (a draft of it may be left: delete it before trying again)"; exit 1; }
 
       - name: Clean up the keychain and key files
