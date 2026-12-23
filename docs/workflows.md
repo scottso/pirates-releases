@@ -5,7 +5,7 @@ This repository holds only the build and signing workflows and the releases. The
 | Workflow | Makes | Where it goes |
 |---|---|---|
 | `sign-macos.yml` | the signed Mac disk image of an official release | that release on Pannoniae/pirates64, and a release `<version>` here |
-| `extras.yml` | the extras build for macOS, Linux and Windows | a release `<version>-extras` (then `.2`, `.3`) here |
+| `extras.yml` | the extras build for macOS, Linux and Windows | a release `<version>-extras.0` (then `.1`, `.2`) here |
 
 **Both start by hand only for now.** The schedules are added once the same workflows are turned off in scottso/pirates, so that nothing is signed twice.
 

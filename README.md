@@ -6,4 +6,4 @@ Unofficial builds of [Pirates64](https://github.com/Pannoniae/pirates), the rebu
 
 How the releases are made: [docs/workflows.md](docs/workflows.md).
 
-This repository is being set up and has no releases yet. Until it does, they are on [scottso/pirates](https://github.com/scottso/pirates/releases).
+Problems with these builds go to [this repository's issues](https://github.com/scottso/pirates-releases/issues).

@@ -5,7 +5,7 @@ name: extras
 # source and has no write access to it. The macOS build is Developer ID signed and notarized with the same secrets as sign-macos.yml;
 # the Linux AppImage and the Windows package are built the way upstream's release.yml builds them and are not code-signed. The macOS
 # download is a disk image, the others are .zip files, each with the program and a README.txt that says this is the extras build
-# (macos/extras/readme.sh). All are published here in one release, <version>-extras, <version>-extras.2 ... where <version> is the
+# (macos/extras/readme.sh). All are published here in one release, <version>-extras.0, <version>-extras.1 ... where <version> is the
 # latest release of Pannoniae/pirates64. Only the macOS build is required: the Linux and Windows jobs are optional and independent (a
 # failed one is a red job in the run and its file is left out of the release). See docs/workflows.md ("Extras release").
 
@@ -71,20 +71,16 @@ jobs:
           if [ "$DRY" != true ]; then DRY=false; fi
           if [ "$EVENT" = schedule ] && [ "$DRY" = true ]; then fail "a tick cannot be a dry run"; fi
 
-          # The next extras tag of a version: <v>-extras, then <v>-extras.2, .3 ... The numbering goes on from the releases that SOURCE
-          # published itself before this repository existed, so both repositories' tags count.
+          # The next extras tag of a version: <v>-extras.0, then <v>-extras.1, .2 ...
           next_extras_tag() {
-            local list="" r s n max=0
-            for r in "$GITHUB_REPOSITORY" "$SOURCE"; do
-              list+=$(gh api "repos/$r/git/matching-refs/tags/$1-extras" --paginate --jq '.[].ref | ltrimstr("refs/tags/")')$'\n'
-            done
+            local list r s max=-1
+            list=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$1-extras." --paginate --jq '.[].ref | ltrimstr("refs/tags/")')
             while read -r r; do
-              [ -n "$r" ] || continue
-              s=${r#"$1-extras"}
-              if [ -z "$s" ]; then n=1; elif [[ "$s" =~ ^\.([0-9]+)$ ]]; then n=${BASH_REMATCH[1]}; else continue; fi
-              [ "$n" -le "$max" ] || max=$n
+              s=${r#"$1-extras."}
+              [[ "$s" =~ ^[0-9]+$ ]] || continue
+              [ "$s" -le "$max" ] || max=$s
             done <<<"$list"
-            if [ "$max" = 0 ]; then echo "$1-extras"; else echo "$1-extras.$((max + 1))"; fi
+            echo "$1-extras.$((max + 1))"
           }
 
           latest=$(gh api "repos/$PIRATES64/releases/latest" --jq .tag_name)
@@ -102,14 +98,10 @@ jobs:
                 --jq "[.workflow_runs[] | select(.id != $RUN_ID) | select((.display_title // \"\") | contains(\"(dry run)\") | not)] | length")
               [ "$n" = 0 ] || none "another extras run is $st"
             done
-            # Built already: an extras release here whose notes name this commit (notes.sh always links it), or, from before this repository
-            # existed, an extras tag of SOURCE that points at it.
+            # Built already: an extras release here whose notes name this commit (notes.sh always links it).
             t=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
               --jq ".[] | select(.tag_name | test(\"-extras\")) | select((.body // \"\") | contains(\"$sha\")) | .tag_name")
             [ -z "$t" ] || none "$(head -1 <<<"$t") was built from $sha"
-            t=$(gh api "repos/$SOURCE/git/matching-refs/tags/" --paginate \
-              --jq ".[] | select(.object.sha == \"$sha\") | .ref | ltrimstr(\"refs/tags/\") | select(test(\"-extras\"))")
-            [ -z "$t" ] || none "$SOURCE published $(head -1 <<<"$t") from $sha"
             # (The three conclusions are asked for one by one: with hourly ticks, a single list of the latest 50 completed runs would be
             # all successful do-nothing ticks within two days, and the memory of a failed commit would be lost.)
             # A commit whose run failed, was cancelled or timed out (a failed build, or a sign job that failed or was rejected) is not queued
