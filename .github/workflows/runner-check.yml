@@ -1,0 +1,19 @@
+# Temporary: does this repository get a GitHub Mac runner, and how fast? It builds nothing and uses no secrets.
+# A job that gets no runner is cancelled by GitHub after about 15 minutes.
+name: runner-check
+
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sw_vers
+          xcodebuild -version
